@@ -2,15 +2,6 @@
 
 A production-ready Node.js + TypeScript backend service that identifies and links customer identities across multiple purchases using shared contact information (email or phone number).
 
-## 🌐 Live Endpoint
-
-```
-POST https://bitespeed-identity.onrender.com/identify
-GET  https://bitespeed-identity.onrender.com/health
-```
-
-> **Note:** Free Render tier spins down after 15 minutes of inactivity. First request may take ~30 seconds.
-
 ## 📖 Problem Statement
 
 FluxKart.com customers use different email addresses and phone numbers across multiple purchases. This service consolidates all contact information belonging to the same person under a single "primary" identity, with older contacts (by `createdAt`) always serving as the primary anchor.
@@ -365,3 +356,4 @@ MIT
 ---
 
 **Built with attention to detail for production readiness.**
+
