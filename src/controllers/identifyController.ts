@@ -75,7 +75,7 @@ export async function identifyContact(req: Request, res: Response) {
     if (demotedPrimaries.length > 0) {
       // Demote newer primaries to secondary
       await prisma.contact.updateMany({
-        where: { id: { in: demotedPrimaries.map((p) => p.id) } },
+        where: { id: { in: demotedPrimaries.map((p: typeof primaries[0]) => p.id) } },
         data: {
           linkPrecedence: "secondary",
           linkedId: truePrimary.id,
@@ -86,7 +86,7 @@ export async function identifyContact(req: Request, res: Response) {
       // Re-link secondaries of demoted primaries to the true primary
       await prisma.contact.updateMany({
         where: {
-          linkedId: { in: demotedPrimaries.map((p) => p.id) },
+          linkedId: { in: demotedPrimaries.map((p: typeof primaries[0]) => p.id) },
           deletedAt: null,
         },
         data: {
@@ -105,10 +105,10 @@ export async function identifyContact(req: Request, res: Response) {
     });
 
     const existingEmails = new Set(
-      allLinkedContacts.map((c) => c.email).filter(Boolean)
+      allLinkedContacts.map((c: typeof allLinkedContacts[0]) => c.email).filter(Boolean)
     );
     const existingPhones = new Set(
-      allLinkedContacts.map((c) => c.phoneNumber).filter(Boolean)
+      allLinkedContacts.map((c: typeof allLinkedContacts[0]) => c.phoneNumber).filter(Boolean)
     );
 
     const isNewEmail = email && !existingEmails.has(email);
@@ -136,33 +136,33 @@ export async function identifyContact(req: Request, res: Response) {
     });
 
     const primary = finalContacts.find(
-      (c) => c.linkPrecedence === "primary"
+      (c: typeof finalContacts[0]) => c.linkPrecedence === "primary"
     )!;
     const secondaries = finalContacts.filter(
-      (c) => c.linkPrecedence === "secondary"
+      (c: typeof finalContacts[0]) => c.linkPrecedence === "secondary"
     );
 
     // Build deduplicated arrays - primary's values come first
     const emails = [
       ...(primary.email ? [primary.email] : []),
       ...secondaries
-        .map((c) => c.email)
-        .filter((e): e is string => !!e),
-    ].filter((value, index, self) => self.indexOf(value) === index);
+        .map((c: typeof secondaries[0]) => c.email)
+        .filter((e: string | null | undefined): e is string => !!e),
+    ].filter((value: string, index: number, self: string[]) => self.indexOf(value) === index);
 
     const phoneNumbers = [
       ...(primary.phoneNumber ? [primary.phoneNumber] : []),
       ...secondaries
-        .map((c) => c.phoneNumber)
-        .filter((p): p is string => !!p),
-    ].filter((value, index, self) => self.indexOf(value) === index);
+        .map((c: typeof secondaries[0]) => c.phoneNumber)
+        .filter((p: string | null | undefined): p is string => !!p),
+    ].filter((value: string, index: number, self: string[]) => self.indexOf(value) === index);
 
     return res.status(200).json({
       contact: {
         primaryContatctId: primary.id,
         emails,
         phoneNumbers,
-        secondaryContactIds: secondaries.map((c) => c.id),
+        secondaryContactIds: secondaries.map((c: typeof secondaries[0]) => c.id),
       },
     });
   } catch (error) {
